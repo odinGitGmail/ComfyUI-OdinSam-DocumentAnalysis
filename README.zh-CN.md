@@ -2,7 +2,7 @@
   <h1>DocumentAnalysis（文档解析）</h1>
   <p>
     <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
-    <a href="pyproject.toml"><img alt="Version" src="https://img.shields.io/badge/version-0.1.0-blue.svg"></a>
+    <a href="pyproject.toml"><img alt="Version" src="https://img.shields.io/badge/version-0.2.0-blue.svg"></a>
     <a href="https://github.com/comfyanonymous/ComfyUI"><img alt="ComfyUI" src="https://img.shields.io/badge/ComfyUI-Custom%20Node-00b894.svg"></a>
     <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-%3E%3D3.9-3776AB.svg"></a>
     <a href="https://registry.comfy.org"><img alt="Registry" src="https://img.shields.io/badge/Registry-odinsam--document--analysis-6c5ce7.svg"></a>
@@ -38,7 +38,7 @@
 | 格式 `markdown` | 按段多输出（最多 16）；口显示名 = `###` 标题 |
 | 自动解析 | 上传后立即按当前格式解析；切换格式且已有文件时再解析并改口名（**不按扩展名改格式**） |
 | MD 规则说明 | 格式为 `markdown` 时，上传按钮下方显示只读规则 |
-| OdinSamKit | 可选：分区折叠、中文标签、规则区显隐 |
+| OdinSamKit | **必装**：中文标签、规则区显隐（无分区标题） |
 
 ### Markdown 规则
 
@@ -59,29 +59,29 @@
 
 ## 与 OdinSamKit
 
-**业务逻辑不依赖 KIT。** 未安装时节点仍可完整运行（上传、解析、改口名）。
+**本节点硬依赖 OdinSamKit。** 未安装或版本过低时**拒绝加载**。
 
 | 项 | 要求 |
 |----|------|
-| **最低 KIT 版本** | **OdinSamKit ≥ 0.2.0** |
+| **最低 KIT 版本** | **OdinSamKit ≥ 0.3.0** |
 | 探测 | 浏览器控制台：`window.OdinSamKit.version` |
-| 关系 | **弱依赖 / 可选增强** |
+| 关系 | **硬依赖**（加载门禁） |
 
-不要求跟到每一个 KIT 小版本。嵌入配置含 `labels`、分区「文档」、以及 `format=markdown` 时显示 `md_rules`。  
+嵌入配置含 `labels`（`sections` 为空，控件平铺），以及 `format=markdown` 时显示 `md_rules`。  
 输出口由本包前端管理，**不与** KIT `countSync` 抢口。
 
 ## 安装
 
 ```bash
 cd ComfyUI/custom_nodes
-git clone https://github.com/odinGitGmail/ComfyUI-OdinSam-DocumentAnalysis.git DocumentAnalysis
-# 可选 UI 增强
+# 必装
 git clone <OdinSamKit 地址> OdinSamKit
+git clone https://github.com/odinGitGmail/ComfyUI-OdinSam-DocumentAnalysis.git DocumentAnalysis
 ```
 
-或把 `DocumentAnalysis`（以及可选的 `OdinSamKit`）放到 `custom_nodes` 后重启 ComfyUI。
+请确认 `window.OdinSamKit.version` ≥ `0.3.0` 后重启 ComfyUI。
 
-也可通过 Registry / Manager 安装： **`odinsam-document-analysis`**。
+也可通过 Registry / Manager 安装： **`odinsam-kit`** + **`odinsam-document-analysis`**。
 
 节点菜单：**文档解析 (OdinSam)**（分类 `OdinSam/DocumentAnalysis`）。
 
@@ -96,11 +96,11 @@ Choose file to upload → 上传 .txt / .md
 
 ## 验收建议
 
-1. 不装 KIT：上传 `.txt`，格式 `txt`，接到 Show Text，全文正确。  
-2. 合法成对 `###`/`####`：格式 `markdown`，口名=标题，内容正确。  
+1. 已装 KIT ≥0.3.0：上传 `.txt`，格式 `txt`，接到 Show Text，全文正确。  
+2. 合法成对 `###`/`####`：格式 `markdown`，口名=标题，内容正确；可见 MD 规则区。  
 3. 先选 `markdown` 再上传 `.txt`：格式保持 markdown，不按扩展名改回 txt。  
 4. 下一行不是 `####`、标题重复、非 UTF-8 → 明确报错。  
-5. 可选：安装 OdinSamKit 后出现中文标签/分区；markdown 下显示 MD 规则。
+5. 卸掉 / 降级 KIT：DocumentAnalysis 应加载失败并提示需 ≥0.3.0。
 
 ## 许可证
 

@@ -1,7 +1,11 @@
 """DocumentAnalysis — OdinSam 文档解析节点（业务仓）。
 
-OdinSamKit 为可选 UI 增强：未安装时节点仍可正常选文件、解析与输出。
+硬依赖 OdinSamKit ≥ 0.3.0：未安装或版本过低时拒绝加载。
 """
+
+from .kit_bridge import require_odinsam_kit
+
+require_odinsam_kit("0.3.0")
 
 from .nodes import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
 from .server_routes import register_routes

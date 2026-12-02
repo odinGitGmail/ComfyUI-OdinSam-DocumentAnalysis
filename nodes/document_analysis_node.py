@@ -29,7 +29,8 @@ _MD_RULES_TEXT = (
     "#### blurry, low quality"
 )
 
-# KIT 仅增强控件标签/分区；输出口由本包 web JS 管理，不与 KIT countSync 抢口
+# 与 FormatPaths / Text2Image 一致：无分区标题，控件平铺。
+# KIT 只做中文标签与 md_rules 显隐；输出口由本包 web JS 管理，不与 countSync 抢口。
 _KIT_CONFIG = {
     "version": 1,
     "labels": {
@@ -37,15 +38,7 @@ _KIT_CONFIG = {
         "file_path": "文件",
         "md_rules": "MD规则",
     },
-    "sections": [
-        {
-            "id": "source",
-            "title": "文档",
-            "widgets": ["format", "file_path", "md_rules"],
-            "inputs": [],
-            "defaultCollapsed": False,
-        }
-    ],
+    "sections": [],
     "visibility": [
         {
             "watch": "format",
@@ -66,7 +59,7 @@ class DocumentAnalysis:
     DESCRIPTION = embed_kit_config(
         "OdinSam DocumentAnalysis：上传 .txt/.md（UTF-8），"
         "格式 txt 输出全文；markdown 按 ### 标题 + #### 内容成组多输出。"
-        "不安装 OdinSamKit 也可完整使用；安装 KIT（建议>=0.2.0）可获得中文标签与分区。",
+        "必须安装 OdinSamKit（≥0.3.0）以获得中文标签与显隐。",
         _KIT_CONFIG,
     )
 

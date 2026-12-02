@@ -73,6 +73,41 @@ function stripAllInputs(node) {
     }
 }
 
+/** 去掉节点内的分区标题行（▼ 文档 / osk_section_*）。 */
+function stripSectionHeaders(node) {
+    const widgets = node.widgets;
+    if (!Array.isArray(widgets) || !widgets.length) return;
+    let removed = false;
+    for (let i = widgets.length - 1; i >= 0; i--) {
+        const widget = widgets[i];
+        const name = String(widget?.name || "");
+        if (!name.startsWith("osk_section_")) continue;
+        removed = true;
+        try {
+            if (typeof node.removeWidget === "function") {
+                node.removeWidget(widget);
+                continue;
+            }
+        } catch {
+            /* fall through */
+        }
+        const idx = widgets.indexOf(widget);
+        if (idx >= 0) widgets.splice(idx, 1);
+        try {
+            widget.onRemove?.();
+        } catch {
+            /* ignore */
+        }
+    }
+    if (!removed) return;
+    try {
+        node.setSize?.(node.computeSize?.() || node.size);
+    } catch {
+        /* ignore */
+    }
+    node.setDirtyCanvas?.(true, true);
+}
+
 /**
  * 同步 section_1…N 输出口：未接线的多余口删除；不足则补；label = 标题。
  */
@@ -291,6 +326,7 @@ app.registerExtension({
         nodeType.prototype.onNodeCreated = function () {
             onNodeCreated?.apply(this, arguments);
             stripAllInputs(this);
+            stripSectionHeaders(this);
             const prevMenu = this.getExtraMenuOptions;
             this.getExtraMenuOptions = function (_, options) {
                 prevMenu?.apply(this, arguments);
@@ -307,21 +343,30 @@ app.registerExtension({
         nodeType.prototype.onConfigure = function () {
             onConfigure?.apply(this, arguments);
             stripAllInputs(this);
+            stripSectionHeaders(this);
             parseIfHasFile(this, { alertOnError: false });
         };
     },
     async nodeCreated(node) {
         if (node.comfyClass !== NODE_TYPE && node.type !== NODE_TYPE) return;
         stripAllInputs(node);
+        stripSectionHeaders(node);
         ensureUploadButton(node);
         bindWatchers(node);
-        // KIT 可能稍后改写 format.callback：若标记被清掉则再挂
+        // KIT 可能稍后改写 format.callback，或补上旧分区头：再清一次
         setTimeout(() => {
             const fw = findWidget(node, "format");
             if (fw && !fw._odinsamDocCb) bindWatchers(node);
+            stripSectionHeaders(node);
         }, 50);
         await previewAndSync(node);
-        requestAnimationFrame(() => stripAllInputs(node));
-        setTimeout(() => stripAllInputs(node), 0);
+        requestAnimationFrame(() => {
+            stripAllInputs(node);
+            stripSectionHeaders(node);
+        });
+        setTimeout(() => {
+            stripAllInputs(node);
+            stripSectionHeaders(node);
+        }, 0);
     },
 });

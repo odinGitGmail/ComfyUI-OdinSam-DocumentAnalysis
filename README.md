@@ -2,7 +2,7 @@
   <h1>DocumentAnalysis</h1>
   <p>
     <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
-    <a href="pyproject.toml"><img alt="Version" src="https://img.shields.io/badge/version-0.1.0-blue.svg"></a>
+    <a href="pyproject.toml"><img alt="Version" src="https://img.shields.io/badge/version-0.2.0-blue.svg"></a>
     <a href="https://github.com/comfyanonymous/ComfyUI"><img alt="ComfyUI" src="https://img.shields.io/badge/ComfyUI-Custom%20Node-00b894.svg"></a>
     <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-%3E%3D3.9-3776AB.svg"></a>
     <a href="https://registry.comfy.org"><img alt="Registry" src="https://img.shields.io/badge/Registry-odinsam--document--analysis-6c5ce7.svg"></a>
@@ -38,7 +38,7 @@
 | Format `markdown` | Multi STRING outputs (max 16); slot labels = `###` titles |
 | Auto parse | Parse after upload using the current format; re-parse on format change if a file is set (**extension does not override format**) |
 | MD rules blurb | When format is `markdown`, a read-only rules panel appears under the upload button |
-| OdinSamKit | Optional: section collapse, Chinese labels, rules visibility |
+| OdinSamKit | **Required**: Chinese labels and rules visibility (no section headers) |
 
 ### Markdown rules
 
@@ -59,29 +59,31 @@
 
 ## OdinSamKit
 
-**Business logic does not require KIT.** Without it the node still runs fully (upload, parse, rename outputs).
+**Hard dependency.** Missing or too-old KIT → **load failure**.
 
 | Item | Requirement |
 |------|-------------|
-| **Minimum KIT version** | **OdinSamKit ≥ 0.2.0** |
+| **Minimum KIT version** | **OdinSamKit ≥ 0.3.0** |
 | Check | Browser console: `window.OdinSamKit.version` |
-| Relationship | **Weak / optional enhancement** |
+| Relationship | **Hard required** (import gate) |
 
-Embedded config includes `labels`, a “文档” section, and visibility for `md_rules` when `format=markdown`.  
+Embedded config includes `labels` (`sections` is empty; widgets stay flat) and visibility for `md_rules` when `format=markdown`.  
 Output ports are managed by this package’s frontend — **not** KIT `countSync`.
 
 ## Install
 
 ```bash
 cd ComfyUI/custom_nodes
-git clone https://github.com/odinGitGmail/ComfyUI-OdinSam-DocumentAnalysis.git DocumentAnalysis
-# optional UI kit
+# required
 git clone <OdinSamKit-repo> OdinSamKit
+git clone https://github.com/odinGitGmail/ComfyUI-OdinSam-DocumentAnalysis.git DocumentAnalysis
 ```
 
-Restart ComfyUI. Node: **文档解析 (OdinSam)** under `OdinSam/DocumentAnalysis`.
+Confirm `window.OdinSamKit.version` ≥ `0.3.0`, then restart ComfyUI.
 
-Or install via Comfy Registry / Manager: **`odinsam-document-analysis`**.
+Or via Registry / Manager: **`odinsam-kit`** + **`odinsam-document-analysis`**.
+
+Menu: **文档解析 (OdinSam)** under `OdinSam/DocumentAnalysis`.
 
 ## Minimal usage
 
@@ -94,11 +96,11 @@ STRING outputs → [Show Text] or other text nodes
 
 ## Smoke checks
 
-1. Without KIT: upload `.txt`, format `txt`, wire to Show Text — full text OK.  
-2. Valid paired `###`/`####`, format `markdown` — labels = titles, contents OK.  
-3. Select `markdown` first, then upload a `.txt` — format stays markdown (not forced by extension).  
+1. KIT ≥0.3.0 installed: upload `.txt`, format `txt`, wire to Show Text — full text OK.  
+2. Valid paired `###`/`####`, format `markdown` — labels = titles; MD rules visible.  
+3. Select `markdown` first, then upload a `.txt` — format stays markdown.  
 4. Bad next line / duplicate title / non-UTF-8 → clear errors.  
-5. Optional: install OdinSamKit → Chinese labels/sections; MD rules visible in markdown mode.
+5. Remove / downgrade KIT → DocumentAnalysis must fail to load with ≥0.3.0 message.
 
 ## License
 
